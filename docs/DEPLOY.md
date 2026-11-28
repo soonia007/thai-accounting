@@ -19,7 +19,7 @@
 ```bash
 git pull
 npx supabase login                       # เปิดเบราว์เซอร์ให้ยืนยัน
-npx supabase link --project-ref <Reference ID>   # ถามรหัสผ่านฐานข้อมูลจากข้อ 1
+npx supabase link --project-ref xllxxgfkxeuzwbtfgpsg <Reference ID>   # ถามรหัสผ่านฐานข้อมูลจากข้อ 1
 npx supabase db push --remote                     # ส่ง supabase/migrations ทั้งหมดขึ้นไป
 ```
 
