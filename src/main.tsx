@@ -17,6 +17,18 @@ const queryClient = new QueryClient({
 
 setupNativeBackButton()
 
+// After a deploy, an old page may ask for a code chunk that no longer exists. Reload once to get
+// the new version instead of showing a blank page.
+window.addEventListener('vite:preloadError', (event) => {
+  const key = 'finora-reloaded-at'
+  const last = Number(sessionStorage.getItem(key) ?? 0)
+  if (Date.now() - last > 30_000) {
+    event.preventDefault()
+    sessionStorage.setItem(key, String(Date.now()))
+    window.location.reload()
+  }
+})
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
