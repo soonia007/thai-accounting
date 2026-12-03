@@ -12,6 +12,8 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      // registered in src/lib/pwa-update.ts (checks for a new version when the app is reopened)
+      injectRegister: false,
       // A new deploy takes over at once and old caches are dropped, so nobody is left on a stale
       // index.html pointing at assets that no longer exist (blank page after an update).
       workbox: {

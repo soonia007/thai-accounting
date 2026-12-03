@@ -10,12 +10,14 @@ import '@fontsource-variable/noto-sans-thai'
 import './i18n'
 import './index.css'
 import { setupNativeBackButton } from './lib/native'
+import { setupPwaUpdates } from './lib/pwa-update'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
 })
 
 setupNativeBackButton()
+setupPwaUpdates()
 
 // After a deploy, an old page may ask for a code chunk that no longer exists. Reload once to get
 // the new version instead of showing a blank page.
