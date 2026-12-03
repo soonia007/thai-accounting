@@ -1,0 +1,50 @@
+# Creates a demo login filled with a year of realistic data (scripts/seed-full-demo.mjs)
+# in the online Supabase project. Run by hand: Actions → Seed demo account → Run workflow.
+name: Seed demo account
+
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: Demo login email (a new one each run)
+        required: true
+      password:
+        description: Demo login password
+        required: true
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: xllxxgfkxeuzwbtfgpsg
+    steps:
+      - name: Hide the password in the log
+        env:
+          PW: ${{ inputs.password }}
+        run: echo "::add-mask::$PW"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Project keys
+        run: |
+          npx supabase projects api-keys --project-ref "$PROJECT_REF" -o json > keys.json
+          anon=$(node -e "const k=require('./keys.json');console.log((k.find(x=>x.name==='anon')||{}).api_key||'')")
+          service=$(node -e "const k=require('./keys.json');console.log((k.find(x=>x.name==='service_role')||{}).api_key||'')")
+          rm keys.json
+          [ -n "$anon" ] && [ -n "$service" ] || { echo "::error::could not read the project's API keys"; exit 1; }
+          echo "::add-mask::$anon"
+          echo "::add-mask::$service"
+          {
+            echo "SUPABASE_ANON_KEY=$anon"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$service"
+          } >> "$GITHUB_ENV"
+      - name: Seed
+        env:
+          SUPABASE_URL: https://${{ env.PROJECT_REF }}.supabase.co
+          DEMO_EMAIL: ${{ inputs.email }}
+          DEMO_PASSWORD: ${{ inputs.password }}
+        run: node scripts/seed-full-demo.mjs

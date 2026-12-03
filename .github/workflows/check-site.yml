@@ -1,0 +1,36 @@
+# Which version is the live web app serving? Compares the site with the commit it should be on.
+name: Check live site
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      SITE: https://thai-accounting.kantapon9630.workers.dev
+    steps:
+      - name: Wait for Cloudflare to build this commit
+        if: github.event_name == 'push'
+        run: sleep 300
+      - name: Inspect the live site
+        run: |
+          set -u
+          curl -fsS "$SITE/" -o index.html || { echo "::error::site not reachable"; exit 1; }
+          main=$(grep -o 'src="/assets/[^"]*\.js"' index.html | head -1 | sed 's/src="//; s/"//')
+          echo "main script: $main"
+          curl -fsS "$SITE$main" -o main.js
+          curl -fsS "$SITE/sw.js" -o sw.js || true
+          curl -fsS "$SITE/manifest.webmanifest" -o manifest.json || true
+          ok=1
+          check() { if grep -q "$2" "$1"; then echo "✅ $3"; else echo "❌ $3"; ok=0; fi; }
+          check main.js '/import/upload' 'upload page (M18) is in the app'
+          check sw.js 'share-target.js' 'service worker receives shared files (M18)'
+          check manifest.json 'share_target' 'manifest offers FINORA in the share sheet (M18)'
+          check main.js 'period-close' 'period close (M15)'
+          if [ "$ok" = 1 ]; then echo "Live site is up to date"; else
+            echo "::error::Live site is an older build. Check Cloudflare → Workers & Pages → thai-accounting → Deployments (build from main)."
+            exit 1
+          fi
