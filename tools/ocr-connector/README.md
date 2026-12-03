@@ -26,6 +26,7 @@
    pip install "pdfstruct @ git+https://github.com/soonia007/pdf-structure-extractor"
    ```
    (ถ้ามี clone ของ pdf-structure-extractor อยู่แล้ว ใช้ `pip install -e D:\path\to\pdf-structure-extractor` แทนได้)
+   ถ้าจะรับรูปจาก iPhone (ไฟล์ `.heic`) ติดตั้งเพิ่ม: `pip install pillow-heif`
 4. ใน FINORA ไปที่ **นำเข้าเอกสาร → เชื่อมต่อ OCR API** กด **สร้างกุญแจ** แล้วคัดลอกข้อความที่ขึ้นมา
    ไปบันทึกเป็นไฟล์ `finora-ocr.json` ในโฟลเดอร์นี้ (ดูตัวอย่าง `finora-ocr.example.json`)
    แก้ `watch_dir` เป็นโฟลเดอร์ที่จะวางบิล เช่น `"C:/Users/you/Documents/FINORA Inbox"`

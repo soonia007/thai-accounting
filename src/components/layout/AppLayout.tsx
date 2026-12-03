@@ -1,6 +1,8 @@
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { CompanySwitcher } from '@/features/company/CompanySwitcher'
+import { listenNativeShare } from '@/features/ocr/share-inbox'
 import { cn } from '@/lib/utils'
 import { BrandLogo, BrandMark } from './BrandMark'
 import { LanguageSwitcher } from './LanguageSwitcher'
@@ -9,6 +11,12 @@ import { NavTree } from './NavTree'
 
 export function AppLayout() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  // M18: bills shared to the Android app from other apps open the upload page
+  useEffect(
+    () => listenNativeShare(() => navigate(`/import/upload?shared=${Date.now()}`)),
+    [navigate],
+  )
   return (
     <div className="flex min-h-dvh">
       {/* Desktop sidebar */}

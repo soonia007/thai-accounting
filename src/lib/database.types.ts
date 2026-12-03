@@ -2594,6 +2594,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      find_ocr_duplicate: { Args: { p_company_id: string; p_sha256: string }; Returns: Json }
       fiscal_year_preview: { Args: { p_company_id: string; p_year_end: string }; Returns: Json }
       fixed_asset_register: { Args: { p_as_of: string; p_company_id: string }; Returns: Json }
       get_shared_document: { Args: { p_token: string }; Returns: Json }

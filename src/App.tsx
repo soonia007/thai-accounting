@@ -61,6 +61,9 @@ const InventoryPage = lazy(() =>
 const OcrConnectionPage = lazy(() =>
   import('@/features/ocr/OcrConnectionPage').then((m) => ({ default: m.OcrConnectionPage })),
 )
+const UploadPage = lazy(() =>
+  import('@/features/ocr/UploadPage').then((m) => ({ default: m.UploadPage })),
+)
 const PeriodClosePage = lazy(() =>
   import('@/features/period-close/PeriodClosePage').then((m) => ({ default: m.PeriodClosePage })),
 )
@@ -100,6 +103,7 @@ export default function App() {
               <Route path="/accounting/fixed-assets" element={<FixedAssetsPage />} />
               <Route path="/accounting/period-close" element={<PeriodClosePage />} />
               <Route path="/import/ocr" element={<OcrConnectionPage />} />
+              <Route path="/import/upload" element={<UploadPage />} />
               <Route path="/accounting/journal" element={<JournalListPage />} />
               <Route path="/accounting/journal/new" element={<JournalEntryPage />} />
               <Route path="/accounting/journal/:id" element={<JournalEntryPage />} />

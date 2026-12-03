@@ -18,6 +18,8 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
+        // M18: files shared from other apps (share sheet) → upload page
+        importScripts: ['share-target.js'],
       },
       includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
       manifest: {
@@ -29,6 +31,15 @@ export default defineConfig({
         background_color: '#F4F7FC',
         display: 'standalone',
         start_url: '/',
+        // M18: FINORA appears in the phone's share sheet for bills (PDF/photos)
+        share_target: {
+          action: '/share-target',
+          method: 'POST',
+          enctype: 'multipart/form-data',
+          params: {
+            files: [{ name: 'files', accept: ['application/pdf', 'image/*', '.pdf', '.heic'] }],
+          },
+        },
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },

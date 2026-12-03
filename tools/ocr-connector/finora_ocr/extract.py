@@ -13,7 +13,7 @@ from pathlib import Path
 from .mapping import to_contract
 
 SPEC = Path(__file__).resolve().parent.parent / "thai-documents.spec.yaml"
-IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".heic"}
+IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif"}
 SUPPORTED = IMAGE_EXT | {".pdf"}
 
 
@@ -49,6 +49,13 @@ def _image_to_pdf(src: Path, dst: Path) -> None:
         from PIL import Image  # pdfstruct depends on Pillow
     except ImportError as e:  # pragma: no cover
         raise ExtractError("Pillow is needed to read photos") from e
+    if src.suffix.lower() in {".heic", ".heif"}:
+        try:  # iPhone photos: optional `pip install pillow-heif`
+            from pillow_heif import register_heif_opener
+
+            register_heif_opener()
+        except ImportError as e:
+            raise ExtractError("HEIC photos need: pip install pillow-heif") from e
     with Image.open(src) as im:
         im.convert("RGB").save(dst, "PDF", resolution=300)
 

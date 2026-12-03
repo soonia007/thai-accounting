@@ -1,17 +1,17 @@
-import { Check, Copy, KeyRound, PlugZap, RotateCcw, ScanLine, Trash2 } from 'lucide-react'
+import { Check, Copy, KeyRound, PlugZap, ScanLine, Trash2, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { PageHeader } from '@/components/PageHeader'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { dbErrorMessage } from '@/features/accounts/errors'
 import { useCompany } from '@/features/company/CompanyProvider'
-import { formatDate, formatMoney } from '@/lib/format'
 import { normalizeSupabaseUrl } from '@/lib/supabase-url'
 import { cn } from '@/lib/utils'
-import { useAgentKeys, useJobs, useOcrAction, useOverview, type OcrJob } from './queries'
+import { RecentJobs } from './RecentJobs'
+import { useAgentKeys, useJobs, useOcrAction, useOverview } from './queries'
 
 const REPO = 'https://github.com/soonia007/thai-accounting/tree/main-jdj75c/tools/ocr-connector'
 
@@ -35,20 +35,11 @@ function CopyButton({ text }: { text: string }) {
   )
 }
 
-const STATUS_TONE: Record<OcrJob['status'], string> = {
-  queued: 'bg-muted text-muted-foreground',
-  processing: 'bg-accent text-brand',
-  needs_review: 'bg-warning/15 text-warning-foreground',
-  done: 'bg-success/12 text-success-foreground',
-  failed: 'bg-destructive/10 text-destructive-foreground',
-}
-
 /** M17: connect the OCR program (pdfstruct) running on the user's computer. */
 export function OcrConnectionPage() {
   const { t, i18n } = useTranslation()
   const { current } = useCompany()
   const co = current!
-  const era = co.date_era
   const isAdmin = co.role === 'owner' || co.role === 'admin'
   const overview = useOverview(co.id)
   const keys = useAgentKeys(co.id, isAdmin)
@@ -92,7 +83,19 @@ export function OcrConnectionPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader icon={ScanLine} title={t('ocr.title')} description={t('ocr.subtitle')} />
+      <PageHeader
+        icon={ScanLine}
+        title={t('ocr.title')}
+        description={t('ocr.subtitle')}
+        actions={
+          <Button asChild size="sm">
+            <Link to="/import/upload">
+              <Upload className="size-4" />
+              {t('ocrUpload.title')}
+            </Link>
+          </Button>
+        }
+      />
       {error ? (
         <Alert variant="destructive">
           <AlertDescription>{dbErrorMessage(t, error)}</AlertDescription>
@@ -242,73 +245,10 @@ export function OcrConnectionPage() {
         </section>
       ) : null}
 
-      {/* Recent jobs */}
-      <section className="space-y-2 rounded-2xl border bg-card p-5 shadow-card">
-        <h2 className="font-semibold">{t('ocr.jobs.title')}</h2>
-        {(jobs.data ?? []).length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('ocr.jobs.empty')}</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-muted-foreground">
-                <tr>
-                  <th className="py-1.5 font-medium">{t('ocr.jobs.file')}</th>
-                  <th className="py-1.5 font-medium">{t('ocr.jobs.found')}</th>
-                  <th className="py-1.5 text-right font-medium">{t('ocr.jobs.total')}</th>
-                  <th className="py-1.5 font-medium">{t('ocr.jobs.status')}</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {(jobs.data ?? []).map((j) => (
-                  <tr key={j.id} className="border-t align-top">
-                    <td className="py-2">
-                      <div className="font-medium">{j.file_name}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {t(`ocr.source.${j.source}`)} · {formatDate(j.created_at.slice(0, 10), era)}
-                      </div>
-                    </td>
-                    <td className="py-2 text-xs">
-                      {j.result ? (
-                        <>
-                          <div>
-                            {t(`ocr.docType.${j.result.document_type ?? 'other'}`)}{' '}
-                            {j.result.document_number ?? ''}
-                          </div>
-                          <div className="text-muted-foreground">{j.result.seller?.name ?? ''}</div>
-                        </>
-                      ) : j.error ? (
-                        <span className="text-destructive">{j.error}</span>
-                      ) : null}
-                    </td>
-                    <td className="py-2 text-right tabular-nums">
-                      {j.result?.total != null ? formatMoney(j.result.total, i18n.language) : ''}
-                    </td>
-                    <td className="py-2">
-                      <Badge variant="outline" className={cn('border-0', STATUS_TONE[j.status])}>
-                        {t(`ocr.jobStatus.${j.status}`)}
-                      </Badge>
-                    </td>
-                    <td className="py-2 text-right">
-                      {j.status === 'failed' ? (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => void run('retry_ocr_job', { p_job_id: j.id })}
-                        >
-                          <RotateCcw className="size-4" />
-                          {t('ocr.jobs.retry')}
-                        </Button>
-                      ) : null}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <p className="text-xs text-muted-foreground">{t('ocr.jobs.reviewSoon')}</p>
-      </section>
+      <RecentJobs
+        jobs={jobs.data ?? []}
+        onRetry={(id) => void run('retry_ocr_job', { p_job_id: id })}
+      />
     </div>
   )
 }

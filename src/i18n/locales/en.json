@@ -334,7 +334,9 @@
     "FISCAL_YEAR_NOT_CLOSED": "This fiscal year isn't closed.",
     "OCR_THRESHOLD_INVALID": "Threshold must be 50–100%",
     "OCR_JOB_NOT_FAILED": "Only failed jobs can be retried",
-    "OCR_SOURCE_INVALID": "Invalid source"
+    "OCR_SOURCE_INVALID": "Invalid source",
+    "OCR_DUPLICATE": "This file was already sent",
+    "OCR_PATH_INVALID": "Invalid file location"
   },
   "contacts": {
     "title": "Contacts",
@@ -1971,5 +1973,44 @@
       "debit_note": "Debit note",
       "other": "Document"
     }
+  },
+  "ocrUpload": {
+    "title": "Upload / snap a bill",
+    "subtitle": "Send receipts, tax invoices or bills to be read automatically — drop several files at once",
+    "ocrSettings": "Document reading settings",
+    "viewer": "Your role can only view. Ask the owner or an admin to make you Staff or higher to upload documents.",
+    "offline": "The document reader on your computer is offline — you can still upload; files wait in the queue and are read as soon as it starts.",
+    "offlineLink": "How to connect",
+    "shared_one": "Received {{count}} file from the share menu, sending it to be read",
+    "shared_other": "Received {{count}} files from the share menu, sending them to be read",
+    "drop": {
+      "title": "Drop files here",
+      "release": "Release to upload",
+      "hint": "PDF, JPG, PNG, HEIC, WEBP up to 20 MB each · several at once · paste an image (Ctrl+V)",
+      "titleMobile": "Send a bill to be read",
+      "hintMobile": "Snap a bill, or pick photos/PDFs (several at once) · up to 20 MB each"
+    },
+    "camera": "Take a photo",
+    "gallery": "Choose from album",
+    "files": "Choose files",
+    "shareTip": "On your phone: open a file or photo in another app (LINE, email, gallery), tap Share → FINORA",
+    "shareTipPwa": "(on the web, add FINORA to your home screen first)",
+    "list": {
+      "title": "Files sent this time",
+      "clear": "Clear list"
+    },
+    "state": {
+      "waiting": "Waiting…",
+      "uploading": "Uploading…",
+      "queued": "Queued",
+      "duplicate": "Already sent on {{when}} — skipped"
+    },
+    "reject": {
+      "type": "File type not supported (use PDF or an image)",
+      "size": "File is larger than 20 MB",
+      "empty": "File is empty"
+    },
+    "summary_one": "{{count}} file sent — it will be read and held under \"To review\"; nothing is posted until you confirm",
+    "summary_other": "{{count}} files sent — they will be read and held under \"To review\"; nothing is posted until you confirm"
   }
 }
