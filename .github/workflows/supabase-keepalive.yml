@@ -1,0 +1,46 @@
+# Supabase's free plan pauses a project after about a week without use, and the app then
+# cannot log in. Every 2 days: if the project is paused, resume it; then make a small API call so
+# it counts as used. Can also be run by hand (Actions → Supabase keep-alive → Run workflow).
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: '17 3 */2 * *'
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: xllxxgfkxeuzwbtfgpsg
+      API: https://api.supabase.com/v1/projects/xllxxgfkxeuzwbtfgpsg
+    steps:
+      - name: Resume the project if it is paused
+        run: |
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::SUPABASE_ACCESS_TOKEN secret is missing"; exit 1; }
+          auth=(-H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN")
+          status=$(curl -s "${auth[@]}" "$API" | jq -r '.status // "unknown"')
+          echo "status: $status"
+          if [ "$status" = "INACTIVE" ] || [ "$status" = "PAUSED" ]; then
+            echo "resuming…"
+            curl -s -X POST "${auth[@]}" "$API/restore" -w '\nHTTP %{http_code}\n'
+          fi
+          for i in $(seq 1 60); do
+            status=$(curl -s "${auth[@]}" "$API" | jq -r '.status // "unknown"')
+            [ "$status" = "ACTIVE_HEALTHY" ] && break
+            echo "waiting ($status)…"; sleep 20
+          done
+          echo "status: $status"
+          [ "$status" = "ACTIVE_HEALTHY" ] || { echo "::error::project is $status"; exit 1; }
+      - name: Use the API once (counts as activity)
+        run: |
+          anon=$(curl -s -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$API/api-keys" | jq -r '.[] | select(.name=="anon") | .api_key')
+          echo "::add-mask::$anon"
+          for i in $(seq 1 10); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -H "apikey: $anon" "https://$PROJECT_REF.supabase.co/auth/v1/health")
+            [ "$code" = "200" ] && break
+            sleep 15
+          done
+          echo "auth health HTTP $code"
+          curl -s -o /dev/null -w 'rest HTTP %{http_code}\n' -H "apikey: $anon" "https://$PROJECT_REF.supabase.co/rest/v1/wht_income_types?select=code&limit=1"
