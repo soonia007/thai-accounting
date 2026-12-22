@@ -6,9 +6,9 @@ const t = ((key: string) => key) as unknown as TFunction
 describe('authErrorMessage', () => {
   it('reports an unreachable server instead of the raw "Failed to fetch"', () => {
     const err = { name: 'AuthRetryableFetchError', message: 'Failed to fetch', status: 0 }
-    expect(authErrorMessage(t, err, 'signUp')).toBe('auth.errors.network')
+    expect(authErrorMessage(t, err, 'signUp')).toBe('auth.errors.networkDev')
     // sign-in must not claim the password is wrong when the server is down
-    expect(authErrorMessage(t, err, 'signIn')).toBe('auth.errors.network')
+    expect(authErrorMessage(t, err, 'signIn')).toBe('auth.errors.networkDev')
   })
   it('recognises browser-specific network messages', () => {
     expect(isNetworkError({ message: 'NetworkError when attempting to fetch resource.' })).toBe(

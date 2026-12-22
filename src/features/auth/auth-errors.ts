@@ -31,7 +31,9 @@ const KNOWN_CODES = [
 /** Supabase Auth error → message in the user's language. */
 export function authErrorMessage(t: TFunction, error: unknown, mode: 'signIn' | 'signUp'): string {
   const e = (error ?? {}) as AuthErrorLike
-  if (isNetworkError(e)) return t('auth.errors.network')
+  // the Docker/db:start hint only helps on a developer's machine
+  if (isNetworkError(e))
+    return t(import.meta.env.DEV ? 'auth.errors.networkDev' : 'auth.errors.network')
   if (e.code && (KNOWN_CODES as readonly string[]).includes(e.code)) {
     return t(`auth.errors.${e.code}`)
   }

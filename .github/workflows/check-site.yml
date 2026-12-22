@@ -11,7 +11,20 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SITE: https://thai-accounting.kantapon9630.workers.dev
+      PROJECT_REF: xllxxgfkxeuzwbtfgpsg
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
     steps:
+      - name: Database (Supabase) status
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://$PROJECT_REF.supabase.co/auth/v1/health" || true)
+          echo "auth health HTTP $code (401 = up, needs a key; 000/5xx/540 = down or paused)"
+          if [ -n "$SUPABASE_ACCESS_TOKEN" ]; then
+            status=$(curl -s -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$PROJECT_REF" | jq -r '.status // "unknown"')
+            echo "project status: $status"
+            if [ "$status" != "ACTIVE_HEALTHY" ]; then
+              echo "::error::Supabase project is $status — open supabase.com/dashboard and restore/resume the project."
+            fi
+          fi
       - name: Wait for Cloudflare to build this commit
         if: github.event_name == 'push'
         run: sleep 300
