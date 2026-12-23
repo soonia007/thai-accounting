@@ -37,7 +37,9 @@ export function AttachmentsPanel({
     queryFn: async () => {
       let q = supabase
         .from('attachments')
-        .select('id, storage_path, file_name, mime_type, size_bytes, created_by, created_at')
+        .select(
+          'id, storage_path, file_name, mime_type, size_bytes, created_by, created_at, bucket',
+        )
       q = documentId ? q.eq('document_id', documentId) : q.eq('payment_id', paymentId!)
       const { data, error } = await q.order('created_at')
       if (error) throw error
@@ -77,16 +79,17 @@ export function AttachmentsPanel({
   })
 
   const remove = useMutation({
-    mutationFn: async (a: { id: string; storage_path: string }) => {
+    mutationFn: async (a: { id: string; storage_path: string; bucket: string }) => {
       const { error } = await supabase.from('attachments').delete().eq('id', a.id)
       if (error) throw error
-      await supabase.storage.from(BUCKET).remove([a.storage_path])
+      // the OCR original stays with its OCR job; only the link to this document goes
+      if (a.bucket === BUCKET) await supabase.storage.from(BUCKET).remove([a.storage_path])
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
   })
 
-  const open = async (path: string) => {
-    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 300)
+  const open = async (path: string, bucket: string = BUCKET) => {
+    const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 300)
     if (!error) window.open(data.signedUrl, '_blank', 'noopener')
   }
 
@@ -182,7 +185,7 @@ export function AttachmentsPanel({
               <button
                 type="button"
                 className="min-w-0 flex-1 truncate text-left text-primary underline"
-                onClick={() => void open(a.storage_path)}
+                onClick={() => void open(a.storage_path, a.bucket)}
               >
                 {a.file_name}
               </button>

@@ -15,6 +15,9 @@ export interface OcrJob {
   source: 'web' | 'mobile' | 'folder' | 'api'
   file_name: string
   error: string | null
+  validation: OcrIssue[]
+  document_id: string | null
+  direction: 'purchase' | 'sale' | null
   created_at: string
   finished_at: string | null
   result: {
@@ -23,6 +26,12 @@ export interface OcrJob {
     total?: number | null
     seller?: { name?: string | null } | null
   } | null
+}
+export interface OcrIssue {
+  code: string
+  severity: 'error' | 'warning' | 'info'
+  field?: string
+  detail?: unknown
 }
 export interface Overview {
   month_count: number
@@ -72,7 +81,9 @@ export function useJobs(companyId: string) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('ocr_jobs')
-        .select('id, status, source, file_name, error, created_at, finished_at, result')
+        .select(
+          'id, status, source, file_name, error, created_at, finished_at, result, validation, document_id, direction',
+        )
         .eq('company_id', companyId)
         .order('created_at', { ascending: false })
         .limit(50)

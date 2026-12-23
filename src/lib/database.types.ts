@@ -219,6 +219,7 @@ export type Database = {
       }
       attachments: {
         Row: {
+          bucket: string
           company_id: string
           created_at: string
           created_by: string | null
@@ -232,6 +233,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          bucket?: string
           company_id: string
           created_at?: string
           created_by?: string | null
@@ -244,6 +246,7 @@ export type Database = {
           storage_path: string
         }
         Update: {
+          bucket?: string
           company_id?: string
           created_at?: string
           created_by?: string | null
@@ -1670,8 +1673,10 @@ export type Database = {
           agent_key_id: string | null
           attempts: number
           company_id: string
+          contact_id: string | null
           created_at: string
           created_by: string | null
+          direction: string | null
           document_id: string | null
           error: string | null
           file_name: string
@@ -1679,6 +1684,7 @@ export type Database = {
           finished_at: string | null
           id: string
           mime_type: string | null
+          processed_at: string | null
           raw_json: Json | null
           result: Json | null
           size_bytes: number | null
@@ -1686,14 +1692,17 @@ export type Database = {
           started_at: string | null
           status: Database['public']['Enums']['ocr_job_status']
           storage_path: string
+          validation: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
           agent_key_id?: string | null
           attempts?: number
           company_id: string
+          contact_id?: string | null
           created_at?: string
           created_by?: string | null
+          direction?: string | null
           document_id?: string | null
           error?: string | null
           file_name: string
@@ -1701,6 +1710,7 @@ export type Database = {
           finished_at?: string | null
           id?: string
           mime_type?: string | null
+          processed_at?: string | null
           raw_json?: Json | null
           result?: Json | null
           size_bytes?: number | null
@@ -1708,13 +1718,16 @@ export type Database = {
           started_at?: string | null
           status?: Database['public']['Enums']['ocr_job_status']
           storage_path: string
+          validation?: NonNullable<Json>
         }
         Update: {
           agent_key_id?: string | null
           attempts?: number
           company_id?: string
+          contact_id?: string | null
           created_at?: string
           created_by?: string | null
+          direction?: string | null
           document_id?: string | null
           error?: string | null
           file_name?: string
@@ -1722,6 +1735,7 @@ export type Database = {
           finished_at?: string | null
           id?: string
           mime_type?: string | null
+          processed_at?: string | null
           raw_json?: Json | null
           result?: Json | null
           size_bytes?: number | null
@@ -1729,6 +1743,7 @@ export type Database = {
           started_at?: string | null
           status?: Database['public']['Enums']['ocr_job_status']
           storage_path?: string
+          validation?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -1737,6 +1752,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: 'ocr_agent_keys'
             referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'ocr_jobs_company_id_contact_id_fkey'
+            columns: ['company_id', 'contact_id']
+            isOneToOne: false
+            referencedRelation: 'contacts'
+            referencedColumns: ['company_id', 'id']
           },
           {
             foreignKeyName: 'ocr_jobs_company_id_document_id_fkey'
@@ -2559,6 +2581,7 @@ export type Database = {
         }
         Returns: string
       }
+      create_contact_from_ocr: { Args: { p_job_id: string }; Returns: string }
       create_ocr_agent_key: { Args: { p_company_id: string; p_name: string }; Returns: string }
       create_ocr_job: {
         Args: {
@@ -2744,6 +2767,7 @@ export type Database = {
         Args: { p_company_id: string; p_from: string; p_to: string }
         Returns: Json
       }
+      reprocess_ocr_job: { Args: { p_job_id: string }; Returns: Json }
       retry_ocr_job: { Args: { p_job_id: string }; Returns: undefined }
       revoke_ocr_agent_key: { Args: { p_key_id: string }; Returns: undefined }
       revoke_share_link: { Args: { p_token: string }; Returns: undefined }

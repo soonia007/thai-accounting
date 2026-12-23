@@ -179,9 +179,12 @@ function DocumentEditor({
     setValue('due_date', addDays(getValues('doc_date'), contact.credit_term_days))
   }, [contact, type, getValues, setValue])
 
-  // Default money account for cash documents
+  // Default money account for cash documents. A saved account is set again once the list has
+  // loaded, or the select would show its first option while the form keeps the saved one.
   useEffect(() => {
-    if (isCashType(type) && !getValues('payment_account_id') && moneyAccounts[0]) {
+    const saved = getValues('payment_account_id')
+    if (saved) setValue('payment_account_id', saved)
+    else if (isCashType(type) && moneyAccounts[0]) {
       setValue('payment_account_id', moneyAccounts[0].id)
     }
   }, [moneyAccounts, type, getValues, setValue])

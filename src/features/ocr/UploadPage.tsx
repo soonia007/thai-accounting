@@ -357,8 +357,9 @@ export function UploadPage() {
 
       <RecentJobs
         jobs={jobs.data ?? []}
-        onRetry={(id) =>
-          void action.mutateAsync({ fn: 'retry_ocr_job', args: { p_job_id: id } }).catch(() => {})
+        busy={action.isPending}
+        onAction={(fn, id) =>
+          void action.mutateAsync({ fn, args: { p_job_id: id } }).catch(() => {})
         }
       />
       {action.error ? (

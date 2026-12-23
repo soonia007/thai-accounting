@@ -247,7 +247,8 @@ export function OcrConnectionPage() {
 
       <RecentJobs
         jobs={jobs.data ?? []}
-        onRetry={(id) => void run('retry_ocr_job', { p_job_id: id })}
+        busy={action.isPending}
+        onAction={(fn, id) => void run(fn, { p_job_id: id })}
       />
     </div>
   )

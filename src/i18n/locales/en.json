@@ -337,7 +337,9 @@
     "OCR_JOB_NOT_FAILED": "Only failed jobs can be retried",
     "OCR_SOURCE_INVALID": "Invalid source",
     "OCR_DUPLICATE": "This file was already sent",
-    "OCR_PATH_INVALID": "Invalid file location"
+    "OCR_PATH_INVALID": "Invalid file location",
+    "OCR_JOB_NOT_READY": "This document has not been read yet",
+    "OCR_PARTY_MISSING": "No contact name was read from the document"
   },
   "contacts": {
     "title": "Contacts",
@@ -2013,5 +2015,55 @@
     },
     "summary_one": "{{count}} file sent — it will be read and held under \"To review\"; nothing is posted until you confirm",
     "summary_other": "{{count}} files sent — they will be read and held under \"To review\"; nothing is posted until you confirm"
+  },
+  "ocrCheck": {
+    "errors_one": "{{count}} to fix",
+    "errors_other": "{{count}} to fix",
+    "warnings_one": "{{count}} to check",
+    "warnings_other": "{{count}} to check",
+    "allGood": "All checks passed",
+    "openDraft": "Open draft",
+    "addVendor": "Add this vendor",
+    "addCustomer": "Add this customer",
+    "recheck": "Check again",
+    "footer": "Amounts, taxes and duplicates are checked and a draft is created — nothing is posted until you open it and save.",
+    "fields": {
+      "total": "Total",
+      "subtotal": "Subtotal",
+      "vat_amount": "VAT",
+      "vat_rate": "VAT rate",
+      "wht_rate": "WHT rate",
+      "wht_amount": "WHT amount",
+      "issue_date": "Document date",
+      "document_number": "Document number",
+      "document_type": "Document type",
+      "seller.name": "Seller name",
+      "seller.tax_id": "Seller tax ID",
+      "buyer.name": "Buyer name",
+      "buyer.tax_id": "Buyer tax ID",
+      "lines": "Line items",
+      "seller": "Seller",
+      "buyer": "Buyer"
+    },
+    "codes": {
+      "TOTAL_MISSING": "Could not read the total",
+      "TOTAL_MISMATCH": "Total doesn't add up: lines {{lines}} − discount {{discount}} + VAT {{vat}} = {{expected}}, but the bill says {{read}}",
+      "VAT_MISMATCH": "VAT doesn't match: {{base}} × {{rate}}% should be {{expected}}, but the bill says {{read}}",
+      "VAT_RATE_DIFFERENT": "VAT rate on the bill ({{read}}%) differs from the company's ({{company}}%)",
+      "TAX_ID_INVALID": "{{field}} is not valid ({{value}}) — wrong number or misread",
+      "BUYER_NOT_COMPANY": "This tax invoice is made out to someone else ({{value}}) — its input VAT can't be claimed",
+      "SELLER_TAX_ID_MISSING": "VAT is charged but no seller tax ID was found",
+      "DATE_MISSING": "Could not read the document date",
+      "DATE_IN_FUTURE": "Document date is in the future ({{value}})",
+      "DATE_IN_LOCKED_PERIOD": "{{date}} is in a closed period (locked through {{locked_through}}) — change the date or reopen the period",
+      "DUPLICATE_DOCUMENT": "Possible duplicate: same seller, number and total as an existing one",
+      "LOW_CONFIDENCE": "Not sure about: {{fields}}",
+      "NO_LINES": "No line items were read — entered as one line for the subtotal",
+      "CONTACT_NEW": "\"{{name}}\" is not in your contacts yet — add it with the button",
+      "ACCOUNT_DEFAULT_one": "{{count}} line uses 5290 Miscellaneous expenses — choose the right account before saving",
+      "ACCOUNT_DEFAULT_other": "{{count}} lines use 5290 Miscellaneous expenses — choose the right account before saving",
+      "NOT_DRAFTED_NOTE": "Credit/debit notes are not drafted — they need the original document; create it from that document",
+      "DRAFT_FAILED": "Could not create the draft: {{message}}"
+    }
   }
 }
