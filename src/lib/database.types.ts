@@ -2588,6 +2588,7 @@ export type Database = {
           p_company_id: string
           p_file_name: string
           p_mime: string
+          p_read_in_app?: boolean
           p_sha256?: string
           p_size: number
           p_source?: Database['public']['Enums']['ocr_job_source']
@@ -2799,8 +2800,13 @@ export type Database = {
       }
       simulate_manual_journal: { Args: { p_payload: Json }; Returns: Json }
       simulate_posting: { Args: { p_kind: string; p_payload: Json }; Returns: Json }
+      start_ocr_in_app: { Args: { p_job_id: string }; Returns: undefined }
       stock_balance: { Args: { p_as_of: string; p_company_id: string }; Returns: Json }
       stock_card: { Args: { p_from: string; p_product_id: string; p_to: string }; Returns: Json }
+      submit_ocr_result: {
+        Args: { p_error: string; p_job_id: string; p_raw: Json; p_result: Json }
+        Returns: Json
+      }
       unfile_vat_return: { Args: { p_company_id: string; p_month: string }; Returns: undefined }
       unmatch_bank_line: { Args: { p_statement_line_id: string }; Returns: undefined }
       unregistered_asset_lines: { Args: { p_company_id: string }; Returns: Json }

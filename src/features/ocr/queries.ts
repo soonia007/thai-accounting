@@ -14,10 +14,15 @@ export interface OcrJob {
   status: 'queued' | 'processing' | 'done' | 'failed' | 'needs_review'
   source: 'web' | 'mobile' | 'folder' | 'api'
   file_name: string
+  storage_path: string
+  mime_type: string | null
+  started_at: string | null
   error: string | null
   validation: OcrIssue[]
   document_id: string | null
   direction: 'purchase' | 'sale' | null
+  /** being read for 15+ minutes: the app that read it was closed */
+  stale: boolean
   created_at: string
   finished_at: string | null
   result: {
@@ -82,13 +87,17 @@ export function useJobs(companyId: string) {
       const { data, error } = await supabase
         .from('ocr_jobs')
         .select(
-          'id, status, source, file_name, error, created_at, finished_at, result, validation, document_id, direction',
+          'id, status, source, file_name, storage_path, mime_type, started_at, error, created_at, finished_at, result, validation, document_id, direction',
         )
         .eq('company_id', companyId)
         .order('created_at', { ascending: false })
         .limit(50)
       if (error) throw error
-      return data as unknown as OcrJob[]
+      const cutoff = Date.now() - 15 * 60 * 1000
+      return (data as unknown as OcrJob[]).map((j) => ({
+        ...j,
+        stale: j.status === 'processing' && !!j.started_at && Date.parse(j.started_at) < cutoff,
+      }))
     },
   })
 }

@@ -8,3 +8,4 @@ supabase/.temp
 docs/PHASE*_SPEC.md
 tools/ocr-connector/tests/fixtures
 **/.pytest_cache
+public/ocr

@@ -1,4 +1,4 @@
-import { FileText, RefreshCw, RotateCcw, UserPlus } from 'lucide-react'
+import { FileText, RefreshCw, ScanText, UserPlus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
@@ -7,7 +7,7 @@ import { useCompany } from '@/features/company/CompanyProvider'
 import { formatDate, formatMoney } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { IssueList } from './IssueList'
-import { issueCounts } from './issues'
+import { issueCounts, readableInApp } from './issues'
 import type { OcrJob } from './queries'
 
 const STATUS_TONE: Record<OcrJob['status'], string> = {
@@ -18,7 +18,7 @@ const STATUS_TONE: Record<OcrJob['status'], string> = {
   failed: 'bg-destructive/10 text-destructive-foreground',
 }
 
-export type JobAction = 'retry_ocr_job' | 'reprocess_ocr_job' | 'create_contact_from_ocr'
+export type JobAction = 'read_in_app' | 'reprocess_ocr_job' | 'create_contact_from_ocr'
 
 /** Latest OCR jobs from every channel (web, phone, folder, API), with M19's checks and draft. */
 export function RecentJobs({
@@ -27,7 +27,7 @@ export function RecentJobs({
   busy,
 }: {
   jobs: OcrJob[]
-  onAction: (fn: JobAction, jobId: string) => void
+  onAction: (fn: JobAction, job: OcrJob) => void
   busy?: boolean
 }) {
   const { t, i18n } = useTranslation()
@@ -122,7 +122,7 @@ export function RecentJobs({
                       size="sm"
                       variant="outline"
                       disabled={busy}
-                      onClick={() => onAction('create_contact_from_ocr', j.id)}
+                      onClick={() => onAction('create_contact_from_ocr', j)}
                     >
                       <UserPlus className="size-4" />
                       {t(j.direction === 'sale' ? 'ocrCheck.addCustomer' : 'ocrCheck.addVendor')}
@@ -133,20 +133,21 @@ export function RecentJobs({
                       size="sm"
                       variant="ghost"
                       disabled={busy}
-                      onClick={() => onAction('reprocess_ocr_job', j.id)}
+                      onClick={() => onAction('reprocess_ocr_job', j)}
                     >
                       <RefreshCw className="size-4" />
                       {t('ocrCheck.recheck')}
                     </Button>
                   ) : null}
-                  {canWork && j.status === 'failed' ? (
+                  {canWork && readableInApp(j) ? (
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={() => onAction('retry_ocr_job', j.id)}
+                      disabled={busy}
+                      onClick={() => onAction('read_in_app', j)}
                     >
-                      <RotateCcw className="size-4" />
-                      {t('ocr.jobs.retry')}
+                      <ScanText className="size-4" />
+                      {t(j.status === 'failed' ? 'ocr.jobs.retryInApp' : 'ocr.jobs.readInApp')}
                     </Button>
                   ) : null}
                 </div>

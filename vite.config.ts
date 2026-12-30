@@ -22,6 +22,16 @@ export default defineConfig({
         skipWaiting: true,
         // M18: files shared from other apps (share sheet) → upload page
         importScripts: ['share-target.js'],
+        // the in-app OCR engine (~15 MB) is not downloaded up front: it is cached the first time a
+        // photo or scan is read, then works offline
+        globIgnores: ['ocr/**'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/ocr/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'finora-ocr', expiration: { maxEntries: 20 } },
+          },
+        ],
       },
       includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
       manifest: {

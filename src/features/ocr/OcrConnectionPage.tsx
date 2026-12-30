@@ -11,6 +11,7 @@ import { useCompany } from '@/features/company/CompanyProvider'
 import { normalizeSupabaseUrl } from '@/lib/supabase-url'
 import { cn } from '@/lib/utils'
 import { RecentJobs } from './RecentJobs'
+import { useReadJobInApp } from './read-in-app'
 import { useAgentKeys, useJobs, useOcrAction, useOverview } from './queries'
 
 const REPO = 'https://github.com/soonia007/thai-accounting/tree/main-jdj75c/tools/ocr-connector'
@@ -45,6 +46,7 @@ export function OcrConnectionPage() {
   const keys = useAgentKeys(co.id, isAdmin)
   const jobs = useJobs(co.id)
   const action = useOcrAction(co.id)
+  const readJob = useReadJobInApp(co.id)
   const [name, setName] = useState('')
   const [newKey, setNewKey] = useState<string | null>(null)
   const [error, setError] = useState<unknown>(null)
@@ -122,7 +124,7 @@ export function OcrConnectionPage() {
                 ? t('ocr.status.lastSeen', {
                     when: new Date(ov.agent_last_seen).toLocaleString(i18n.language),
                   })
-                : t('ocr.status.never')}
+                : t('ocr.status.inAppHint')}
             </div>
           </div>
         </div>
@@ -247,8 +249,12 @@ export function OcrConnectionPage() {
 
       <RecentJobs
         jobs={jobs.data ?? []}
-        busy={action.isPending}
-        onAction={(fn, id) => void run(fn, { p_job_id: id })}
+        busy={action.isPending || readJob.isPending}
+        onAction={(fn, job) =>
+          fn === 'read_in_app'
+            ? readJob.mutate(job, { onError: setError })
+            : void run(fn, { p_job_id: job.id })
+        }
       />
     </div>
   )

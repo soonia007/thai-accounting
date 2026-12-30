@@ -1,7 +1,6 @@
 import { Capacitor } from '@capacitor/core'
 import { useQueryClient } from '@tanstack/react-query'
 import {
-  AlertTriangle,
   Camera,
   CheckCircle2,
   Copy,
@@ -22,14 +21,16 @@ import { dbErrorMessage } from '@/features/accounts/errors'
 import { useCompany } from '@/features/company/CompanyProvider'
 import { cn } from '@/lib/utils'
 import { RecentJobs } from './RecentJobs'
-import { useJobs, useOcrAction, useOverview } from './queries'
+import { useJobs, useOcrAction } from './queries'
+import { readAndSubmit, useReadJobInApp, type ReadOutcome, type ReadStage } from './read-in-app'
 import { readPwaShared, takeInbox } from './share-inbox'
 import { ACCEPT, checkFile, photoName, sendToOcr, type RejectReason } from './upload'
 
 type ItemState =
   | { s: 'waiting' }
   | { s: 'uploading' }
-  | { s: 'queued' }
+  | { s: 'reading'; stage: ReadStage }
+  | { s: 'read'; outcome: ReadOutcome }
   | { s: 'duplicate'; when: string }
   | { s: 'rejected'; reason: RejectReason }
   | { s: 'error'; error: unknown }
@@ -57,9 +58,9 @@ export function UploadPage() {
   const { current } = useCompany()
   const co = current!
   const canUpload = co.role !== 'viewer'
-  const overview = useOverview(co.id)
   const jobs = useJobs(co.id)
   const action = useOcrAction(co.id)
+  const readJob = useReadJobInApp(co.id)
   const [items, setItems] = useState<Item[]>([])
   const [dragging, setDragging] = useState(false)
   const [sharedCount, setSharedCount] = useState(0)
@@ -92,15 +93,19 @@ export function UploadPage() {
           update(it.key, { s: 'uploading' })
           try {
             const out = await sendToOcr(co.id, it.file, source)
-            update(
-              it.key,
-              out.kind === 'queued'
-                ? { s: 'queued' }
-                : {
-                    s: 'duplicate',
-                    when: new Date(out.job.created_at).toLocaleString(i18n.language),
-                  },
+            if (out.kind === 'duplicate') {
+              update(it.key, {
+                s: 'duplicate',
+                when: new Date(out.job.created_at).toLocaleString(i18n.language),
+              })
+              return
+            }
+            // read on this device right away (no connector needed)
+            update(it.key, { s: 'reading', stage: 'opening' })
+            const outcome = await readAndSubmit(out.jobId, it.file, (stage) =>
+              update(it.key, { s: 'reading', stage }),
             )
+            update(it.key, { s: 'read', outcome })
           } catch (error) {
             update(it.key, { s: 'error', error })
           }
@@ -189,9 +194,12 @@ export function UploadPage() {
     addFiles(Array.from(e.dataTransfer.files))
   }
 
-  const sent = items.filter((i) => i.state.s === 'queued').length
-  const busy = items.some((i) => i.state.s === 'waiting' || i.state.s === 'uploading')
-  const offline = overview.data && !overview.data.online
+  const sent = items.filter(
+    (i) => i.state.s === 'read' && i.state.outcome.status === 'needs_review',
+  ).length
+  const busy = items.some(
+    (i) => i.state.s === 'waiting' || i.state.s === 'uploading' || i.state.s === 'reading',
+  )
 
   return (
     <div className="flex flex-col gap-6">
@@ -209,17 +217,6 @@ export function UploadPage() {
       {!canUpload ? (
         <Alert>
           <AlertDescription>{t('ocrUpload.viewer')}</AlertDescription>
-        </Alert>
-      ) : null}
-      {offline ? (
-        <Alert>
-          <AlertTriangle className="size-4" />
-          <AlertDescription>
-            {t('ocrUpload.offline')}{' '}
-            <Link to="/import/ocr" className="text-primary underline">
-              {t('ocrUpload.offlineLink')}
-            </Link>
-          </AlertDescription>
         </Alert>
       ) : null}
       {sharedCount > 0 ? (
@@ -357,14 +354,16 @@ export function UploadPage() {
 
       <RecentJobs
         jobs={jobs.data ?? []}
-        busy={action.isPending}
-        onAction={(fn, id) =>
-          void action.mutateAsync({ fn, args: { p_job_id: id } }).catch(() => {})
+        busy={action.isPending || readJob.isPending}
+        onAction={(fn, job) =>
+          fn === 'read_in_app'
+            ? readJob.mutate(job)
+            : void action.mutateAsync({ fn, args: { p_job_id: job.id } }).catch(() => {})
         }
       />
-      {action.error ? (
+      {action.error || readJob.error ? (
         <Alert variant="destructive">
-          <AlertDescription>{dbErrorMessage(t, action.error)}</AlertDescription>
+          <AlertDescription>{dbErrorMessage(t, action.error ?? readJob.error)}</AlertDescription>
         </Alert>
       ) : null}
     </div>
@@ -375,9 +374,14 @@ function StateIcon({ state }: { state: ItemState }) {
   switch (state.s) {
     case 'waiting':
     case 'uploading':
+    case 'reading':
       return <Loader2 className="size-5 shrink-0 animate-spin text-muted-foreground" />
-    case 'queued':
-      return <CheckCircle2 className="size-5 shrink-0 text-success-foreground" />
+    case 'read':
+      return state.outcome.status === 'failed' ? (
+        <XCircle className="size-5 shrink-0 text-destructive" />
+      ) : (
+        <CheckCircle2 className="size-5 shrink-0 text-success-foreground" />
+      )
     case 'duplicate':
       return <Copy className="size-5 shrink-0 text-warning-foreground" />
     default:
@@ -392,8 +396,27 @@ function StateText({ state }: { state: ItemState }) {
       return <>{t('ocrUpload.state.waiting')}</>
     case 'uploading':
       return <>{t('ocrUpload.state.uploading')}</>
-    case 'queued':
-      return <span className="text-success-foreground">{t('ocrUpload.state.queued')}</span>
+    case 'reading':
+      return <>{t(`ocrUpload.stage.${state.stage}`)}</>
+    case 'read':
+      if (state.outcome.status === 'failed') {
+        return (
+          <span className="text-destructive">
+            {t('ocrUpload.state.readFailed', {
+              reason: t(`ocrUpload.readError.${state.outcome.error}`, {
+                defaultValue: state.outcome.error ?? '',
+              }),
+            })}
+          </span>
+        )
+      }
+      return (
+        <span className="text-success-foreground">
+          {state.outcome.document_id
+            ? t('ocrUpload.state.drafted', { count: state.outcome.issues })
+            : t('ocrUpload.state.readOk')}
+        </span>
+      )
     case 'duplicate':
       return (
         <span className="text-warning-foreground">

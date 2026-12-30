@@ -339,7 +339,8 @@
     "OCR_DUPLICATE": "This file was already sent",
     "OCR_PATH_INVALID": "Invalid file location",
     "OCR_JOB_NOT_READY": "This document has not been read yet",
-    "OCR_PARTY_MISSING": "No contact name was read from the document"
+    "OCR_PARTY_MISSING": "No contact name was read from the document",
+    "OCR_JOB_BUSY": "This document is being read right now, try again shortly"
   },
   "contacts": {
     "title": "Contacts",
@@ -1241,7 +1242,7 @@
       "whtReport": "Withholding tax",
       "stockReport": "Inventory report",
       "fullDashboard": "Full financial dashboard",
-      "ocrApi": "OCR connection (API)",
+      "ocrApi": "Document reading / folder",
       "upload": "Upload / scan bills",
       "reviewQueue": "Review queue",
       "vendorRules": "Vendor rules (auto-learn)",
@@ -1905,22 +1906,23 @@
     "yearNeedMonths": "Close every month of the year first."
   },
   "ocr": {
-    "title": "Connect the OCR program",
-    "subtitle": "Let pdfstruct on your computer read bills and tax invoices and send them to FINORA automatically — nothing is posted until you check it",
+    "title": "Document reading (OCR)",
+    "subtitle": "FINORA reads bills and tax invoices itself, in the app on the web and on phones — nothing to install. Nothing is posted on its own; every one waits for your review.",
     "copy": "Copy",
     "copied": "Copied",
     "status": {
-      "online": "Connector online",
-      "offline": "Connector offline",
+      "online": "Folder connector online",
+      "offline": "Reading in the app (folder connector not used)",
       "lastSeen": "Last seen {{when}}",
       "never": "Never connected",
       "thisMonth": "Documents read this month",
       "waiting": "Waiting for review",
-      "waitingHint": "Read, waiting for you before posting"
+      "waitingHint": "Read, waiting for you before posting",
+      "inAppHint": "Photos and PDFs are read on this device as soon as they are uploaded"
     },
     "setup": {
-      "title": "First-time setup (once)",
-      "step1": "Install pdfstruct and the FINORA connector on your computer",
+      "title": "Optional: send bills from a folder on your computer automatically",
+      "step1": "Install the FINORA connector on the computer (only if you want to drop files into a folder)",
       "step1Hint": "Needs Python 3.10+. Follow the steps in the guide",
       "guide": "Open the install guide",
       "step2": "Create a connection key and paste it into finora-ocr.json",
@@ -1951,7 +1953,9 @@
       "total": "Total",
       "status": "Status",
       "retry": "Retry",
-      "reviewSoon": "Turning these into draft documents and the review screen come next (M19–M20)"
+      "reviewSoon": "Turning these into draft documents and the review screen come next (M19–M20)",
+      "readInApp": "Read in the app",
+      "retryInApp": "Read again in the app"
     },
     "source": {
       "web": "Web upload",
@@ -1979,8 +1983,8 @@
   },
   "ocrUpload": {
     "title": "Upload / snap a bill",
-    "subtitle": "Send receipts, tax invoices or bills to be read automatically — drop several files at once",
-    "ocrSettings": "Document reading settings",
+    "subtitle": "Send receipts, tax invoices or bills — the app reads them at once and makes drafts for your review",
+    "ocrSettings": "Document reading",
     "viewer": "Your role can only view. Ask the owner or an admin to make you Staff or higher to upload documents.",
     "offline": "The document reader on your computer is offline — you can still upload; files wait in the queue and are read as soon as it starts.",
     "offlineLink": "How to connect",
@@ -2006,7 +2010,12 @@
       "waiting": "Waiting…",
       "uploading": "Uploading…",
       "queued": "Queued",
-      "duplicate": "Already sent on {{when}} — skipped"
+      "duplicate": "Already sent on {{when}} — skipped",
+      "readOk": "Read",
+      "drafted_one": "Read — draft created, {{count}} thing to check",
+      "drafted_other": "Read — draft created, {{count}} things to check",
+      "drafted_zero": "Read — draft created",
+      "readFailed": "Could not read: {{reason}}"
     },
     "reject": {
       "type": "File type not supported (use PDF or an image)",
@@ -2014,7 +2023,17 @@
       "empty": "File is empty"
     },
     "summary_one": "{{count}} file sent — it will be read and held under \"To review\"; nothing is posted until you confirm",
-    "summary_other": "{{count}} files sent — they will be read and held under \"To review\"; nothing is posted until you confirm"
+    "summary_other": "{{count}} files sent — they will be read and held under \"To review\"; nothing is posted until you confirm",
+    "stage": {
+      "opening": "Opening the file…",
+      "text": "Reading the text…",
+      "ocr-loading": "Getting the image reader ready (takes a moment the first time)…",
+      "ocr": "Reading the photo…",
+      "fields": "Picking out the details…"
+    },
+    "readError": {
+      "IMAGE_UNREADABLE": "This picture can't be opened (e.g. HEIC on a computer) — set the camera to JPG or send a PDF"
+    }
   },
   "ocrCheck": {
     "errors_one": "{{count}} to fix",

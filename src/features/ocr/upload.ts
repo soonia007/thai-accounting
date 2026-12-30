@@ -54,7 +54,8 @@ export type UploadOutcome =
 
 /**
  * One file → one `ocr_jobs` row, the same as every other channel: hash, skip it if the same file was
- * already sent, upload to `ocr-files/{company}/…`, then queue the job for the OCR connector.
+ * already sent, upload to `ocr-files/{company}/…`, then create the job, marked as read in the app
+ * (the caller reads it with readAndSubmit; if it never does, a connector picks it up after 15 minutes).
  */
 export async function sendToOcr(
   companyId: string,
@@ -78,6 +79,7 @@ export async function sendToOcr(
     p_size: file.size,
     p_sha256: sha,
     p_source: source,
+    p_read_in_app: true,
   })
   if (job.error) {
     // the job was refused (e.g. the same file sent from another device a moment ago): tidy up
