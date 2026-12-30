@@ -1,11 +1,11 @@
 # Supabase's free plan pauses a project after about a week without use, and the app then
-# cannot log in. Every 2 days: if the project is paused, resume it; then make a small API call so
-# it counts as used. Can also be run by hand (Actions → Supabase keep-alive → Run workflow).
+# cannot log in. When run: if the project is paused, resume it; then make a small API call so
+# it counts as used. Run by hand: Actions → Supabase keep-alive → Run workflow.
 name: Supabase keep-alive
 
 on:
-  schedule:
-    - cron: '17 3 */2 * *'
+  # Manual only until the owner agrees to a schedule (it acts on the Supabase account).
+  # To run it every 2 days, add:  schedule: [{ cron: '17 3 */2 * *' }]
   workflow_dispatch:
 
 jobs:
