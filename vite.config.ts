@@ -1,13 +1,43 @@
 /// <reference types="vitest/config" />
+import fs from 'node:fs'
 import path from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
+import { OCR_ASSETS } from './scripts/ocr-assets.mjs'
 import { VitePWA } from 'vite-plugin-pwa'
+
+/**
+ * In-app OCR engine (tesseract.js worker + WebAssembly core + Thai/English data), served by the app
+ * itself under /ocr. Emitted by the build (any build command) and served from node_modules in dev.
+ */
+function ocrAssets(): Plugin {
+  const src = (from: string) => path.resolve(import.meta.dirname, 'node_modules', from)
+  return {
+    name: 'finora-ocr-assets',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const hit = OCR_ASSETS.find(([, to]) => req.url?.split('?')[0] === `/ocr/${to}`)
+        if (!hit) return next()
+        res.setHeader(
+          'Content-Type',
+          hit[1].endsWith('.gz') ? 'application/gzip' : 'text/javascript',
+        )
+        res.end(fs.readFileSync(src(hit[0])))
+      })
+    },
+    generateBundle() {
+      for (const [from, to] of OCR_ASSETS) {
+        this.emitFile({ type: 'asset', fileName: `ocr/${to}`, source: fs.readFileSync(src(from)) })
+      }
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
+    ocrAssets(),
     react(),
     tailwindcss(),
     VitePWA({

@@ -48,5 +48,3 @@ playwright-report
 venv/
 __pycache__/
 
-# in-app OCR engine, copied from node_modules (scripts/copy-ocr-assets.mjs)
-public/ocr/

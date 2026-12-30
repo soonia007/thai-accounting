@@ -23,10 +23,7 @@
     "cap:android": "npm run build && cap sync android && cap run android",
     "cap:ios": "npm run build && cap sync ios && cap open ios",
     "db:types": "supabase gen types typescript --local > src/lib/database.types.ts && prettier --write src/lib/database.types.ts",
-    "e2e": "playwright test --trace off",
-    "ocr:assets": "node scripts/copy-ocr-assets.mjs",
-    "predev": "node scripts/copy-ocr-assets.mjs",
-    "prebuild": "node scripts/copy-ocr-assets.mjs"
+    "e2e": "playwright test --trace off"
   },
   "dependencies": {
     "@capacitor/app": "^8.1.2",

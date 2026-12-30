@@ -486,7 +486,7 @@ esourcesin` — ถ้า terminal หา `docker` ไม่เจอให้�
 ## M18+ — อ่านเอกสารในแอป (ไม่ต้องใช้ตัวเชื่อม) ✅ (2026-12-30)
 
 - พอร์ต pdfstruct (soonia007/pdf-structure-extractor: field spec label/regex/table + แปลงวันที่/ตัวเลขไทย) และ mapping ของตัวเชื่อมเป็น TypeScript ที่ `src/features/ocr/engine/` — PDF ที่มีตัวอักษรใช้ pdf.js, รูปถ่าย/สแกนใช้ tesseract.js (ไทย+อังกฤษ) อ่านบนเครื่องผู้ใช้ทั้งเว็บและมือถือ
-- ไฟล์ OCR (worker/wasm/ภาษา ~15 MB) คัดลอกจาก node_modules ไป `public/ocr` ตอน dev/build (`scripts/copy-ocr-assets.mjs`) — ไม่พึ่ง CDN, PWA เก็บ cache ครั้งแรกที่ใช้
+- ไฟล์ OCR (worker/wasm/ภาษา ~15 MB) ออกไปกับ build ที่ `/ocr` โดย plugin ใน `vite.config.ts` (รายการไฟล์ `scripts/ocr-assets.mjs`) ใช้ได้กับทุกคำสั่ง build — ไม่พึ่ง CDN, PWA เก็บ cache ครั้งแรกที่ใช้
 - อัปโหลดแล้วอ่านทันที → `submit_ocr_result` → ตรวจ + สร้างร่าง (M19) เหมือนตัวเชื่อม; งานที่รอคิว/ล้มเหลว/ค้างเกิน 15 นาที กด "อ่านในแอป" ได้ (`start_ocr_in_app`)
 - ตัวเชื่อมโฟลเดอร์ (M17) ยังใช้ได้เป็นตัวเลือกเสริม
 - migration `20261230000000_m18_in_app_ocr.sql`; pgTAP `21_m18_in_app_ocr.test.sql` (9, รวม 437); vitest `engine.test.ts`: ผลอ่าน PDF ตัวอย่างตรงกับ pdfstruct ทั้ง 3 ใบ + รูปถ่าย OCR
